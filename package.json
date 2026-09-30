@@ -1,8 +1,11 @@
 {
   "name": "sire-monorepo",
   "private": true,
+  "packageManager": "npm@10.9.0",
+  "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "test:server": "npm --prefix sire-server test",
+    "start": "npm --prefix sire-server start",
+    "test:server": "npm --prefix sire-server test -- --test-concurrency=1",
     "build:pos": "npm --prefix sire-pos run build",
     "build:admin": "npm --prefix sire-admin run build"
   }

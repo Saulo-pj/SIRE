@@ -227,9 +227,11 @@ En Railway, crea estos servicios desde el mismo repositorio y configura la raíz
 
 | Servicio | Root directory | Railway config file |
 | --- | --- | --- |
-| API | `/sire-server` | `/sire-server/railway.json` |
+| API (recomendado) | `/` | `/railway.json` |
 | POS | `/` | `/sire-pos/railway.json` |
 | Admin | `/` | `/sire-admin/railway.json` |
+
+El `railway.json` de la raíz configura el API y corrige el error de Railpack “No start command detected” cuando el servicio se crea apuntando al repositorio completo. Alternativamente, usa Root directory `/sire-server` y Railway config file `/sire-server/railway.json`.
 
 Despliega primero la API y genera su dominio público HTTPS. En el servicio API define `DEMO_PASSWORD` con una contraseña fuerte, `DEMO_EMAIL` si quieres cambiar el usuario pasajero inicial y `CORS_ORIGINS` con los dominios HTTPS del POS y Admin separados por coma. `PORT` lo proporciona Railway. Deja `SERIAL_PORT` vacío; no hay lector USB en Railway.
 
