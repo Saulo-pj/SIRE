@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "SIRE",
+    "slug": "sire-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "extra": {
+      "apiUrl": "http://192.168.18.115:5000"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "pe.sire.mobile"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-secure-store"
+    ]
+  }
+}

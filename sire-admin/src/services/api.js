@@ -1,0 +1,14 @@
+import { request } from '../../../shared/web/session.js';
+export const ROLES = { atu: { label: 'ATU', user: 'atu.supervisor' }, empresa: { label: 'Administrador de empresa', user: 'admin.tigrillo', companyId: 7 }, inspector: { label: 'Inspector', user: 'insp.0142' } };
+export const COMPANIES = { 7: 'Transport Tigrillo S.A.' };
+const adapt = v => ({ ...v, card: v.cardId, plate: v.vehicle, route: v.routeId, base: v.fare.baseFare, final: v.status === 'APPROVED' ? v.fare.final : 0, at: v.timestamp });
+export const getFleet = () => request('/fleet');
+export const createUser = data => request('/users', data);
+export const getTariffs = () => request('/tariffs');
+export const updateTariffs = (tariffs, { reason, role }) => request('/tariffs', { tariffs, reason, role }, 'PUT');
+export const getAudit = () => request('/audit');
+export const getValidations = async ({ companyId } = {}) => (await request(`/validations${companyId ? `?companyId=${companyId}` : ''}`)).map(adapt);
+export const getSettlement = companyId => request(`/settlements${companyId ? `?companyId=${companyId}` : ''}`);
+export const findValidation = async q => (await request(`/validations/lookup?q=${encodeURIComponent(q.trim())}`)).map(adapt);
+export const registerIncident = data => request('/incidents', data);
+export const getIncidents = () => request('/incidents');

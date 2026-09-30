@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/dist-ios/
+**/.expo/
+**/.env
+**/.env.local
+**/.env.*
+!**/.env.example
+**/npm-debug.log
+**/.DS_Store
+artifacts/
+sire-server/data/

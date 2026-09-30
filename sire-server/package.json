@@ -1,0 +1,6 @@
+{
+  "name": "sire-server", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "start": "node src/index.js", "dev": "node --watch src/index.js", "test": "node --test", "sim:card": "node scripts/sim-card.js", "ports": "node scripts/ports.js" },
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": { "express": "^4.21.2", "cors": "^2.8.5", "serialport": "^13.0.0", "@serialport/parser-readline": "^13.0.0" }
+}

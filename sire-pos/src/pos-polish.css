@@ -1,0 +1,57 @@
+.route-heading h2{font-size:26px;letter-spacing:0}
+.route-meta{display:flex;align-items:center;gap:10px}
+.clock-pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:#edf5ef;color:#1d6848;font-size:15px;font-variant-numeric:tabular-nums;font-weight:700}
+.clock-pill svg{width:17px;height:17px}
+.eyebrow,.vehicle-label{font-size:11px;letter-spacing:1.4px}
+.route-stop-name{font-size:12px;max-width:100px;min-height:34px}
+.route-stop-time{font-size:12px;font-weight:600}
+.route-stop-marker{position:relative;display:grid;place-items:center}
+.route-stop-marker.has-bus{width:30px;height:30px;border-radius:50%;background:#e6f3e7;color:#14794b;box-shadow:0 0 0 3px #fff,0 0 0 4px #c9dfcd}
+.route-stop-marker.has-bus svg{position:absolute;top:-22px;transition:transform .45s ease-out;animation:bus-arrive .35s ease-out both}
+.section-heading h1{font-size:30px;letter-spacing:0}
+.section-heading p,.fare-footnote{font-size:14px}
+.fare-grid{gap:14px}
+.fare-button{min-height:150px;padding:20px}
+.fare-option-label{font-size:11px;letter-spacing:1.2px}
+.fare-value{font-size:44px;line-height:1.05}
+.fare-option-bottom{font-size:12px}
+.validator-content h2{font-size:22px}
+.validator-label{font-size:12px;letter-spacing:1.4px}
+.validator-amount{font-size:52px;line-height:1}
+.validator-instruction{font-size:15px;line-height:1.55}
+.passenger-name,.profile-label,.fare-type{font-size:14px}
+.nfc-test-controls{display:grid;gap:9px;margin-top:22px;text-align:left}
+.nfc-test-controls label{font-size:13px;font-weight:650;color:#4f6657}
+.nfc-test-controls select,.nfc-test-controls button{min-height:44px;padding:10px 12px;border-radius:10px;font:inherit}
+.nfc-test-controls select{border:1px solid #dce7dc;background:#fff;color:#234733}
+.nfc-test-controls button{border:0;background:#206347;color:#fff;font-weight:700}
+.nfc-test-controls button:disabled{opacity:.65}
+.connection-pill{font-size:13px}
+.pos-footer{font-size:11px}
+@keyframes bus-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){
+  .app-shell{grid-template-columns:minmax(0,1fr) 340px;padding:0 22px;gap:0 18px}
+  .fare-value{font-size:38px}
+  .route-stop-name{font-size:11px}
+}
+@media(max-width:780px){
+  .app-shell{display:flex;flex-direction:column;padding:0 16px;min-height:100dvh}
+  .pos-topbar{min-height:72px;flex-shrink:0}
+  .work-area{padding-top:16px}
+  .route-header{padding:20px 16px}
+  .route-heading{align-items:flex-start;gap:12px}
+  .route-heading h2{font-size:22px}
+  .route-meta{align-items:flex-end;flex-direction:column}
+  .route-strip{overflow-x:auto;justify-content:flex-start;padding-bottom:5px}
+  .route-stop{flex:0 0 86px}
+  .fare-area{padding:24px 0}
+  .fare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fare-button{min-height:130px;padding:15px}
+  .fare-value{font-size:34px}
+  .payment-sidebar{width:100%;padding:0 0 22px}
+  .payment-card{min-height:400px}
+  .pos-footer{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .route-stop-marker.has-bus svg{animation:none}
+}

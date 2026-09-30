@@ -1,0 +1,9 @@
+{
+  "name": "sire-monorepo",
+  "private": true,
+  "scripts": {
+    "test:server": "npm --prefix sire-server test",
+    "build:pos": "npm --prefix sire-pos run build",
+    "build:admin": "npm --prefix sire-admin run build"
+  }
+}
