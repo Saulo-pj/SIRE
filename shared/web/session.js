@@ -1,4 +1,4 @@
-export const API_URL = (import.meta.env.VITE_API_URL || `http://${window.location.hostname}:5000`).replace(/\/$/, '');
+export const API_URL = window.location.origin;
 let token = null, onExpired = () => {};
 export const setToken = value => { token = value; };
 export const setExpiredHandler = handler => { onExpired = handler; };
@@ -7,7 +7,7 @@ export async function request(path, body, method = 'POST') {
   try {
     const response = await fetch(`${API_URL}/api${path}`, { signal: controller.signal, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { method, body: JSON.stringify(body) } : {}) });
     const data = await response.json();
-    if (!response.ok) { if (response.status === 401 && !path.startsWith('/auth/') && requestToken === token) onExpired(); throw new Error(data.error || `HTTP ${response.status}`); }
+    if (!response.ok) { if (response.status === 401 && !path.startsWith('/auth/') && requestToken === token) onExpired(); throw Object.assign(new Error(data.error || `HTTP ${response.status}`),{status:response.status,code:data.code}); }
     return data;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error(`API_TIEMPO_AGOTADO: ${API_URL} no respondió en 5 segundos.`);

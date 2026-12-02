@@ -30,7 +30,7 @@ Para recordar el navegador, usar siempre el mismo origen (por ejemplo `http://lo
 
 Desde SIRE móvil se pueden registrar pasajeros; el alta pública siempre se limita a ese rol. ATU crea conductores, supervisores (rol inspector) y empresas desde “Registrar personal”; una empresa solo puede añadir conductores. Las cuentas nuevas se guardan junto con sus hashes de contraseña en `sire-server/data/auth.json`. El chofer conserva su sesión durante la jornada (12 horas) y al volver a la pestaña no se bloquea automáticamente; los botones de bloqueo y cierre de jornada siguen disponibles.
 
-En POS se elige tarifa y pasajero para cada cobro de demostración. Después de cada pago aprobado, la tarifa queda sin seleccionar para evitar cobrar al siguiente pasajero por accidente. El reloj y el bus de la línea de tiempo avanzan desde que el conductor abre la ruta; Empresa ve conductor, estado, hora y paradero actual. Los números de operación y ticket son únicos durante el proceso del servidor y tienen entre 7 y 8 dígitos; Supervisor puede confirmar buscando el número de ticket.
+En POS se elige tarifa y pasajero para cada cobro de demostración. Después de cada pago aprobado, la tarifa queda sin seleccionar para evitar cobrar al siguiente pasajero por accidente. El reloj y el bus de la línea de tiempo avanzan desde que el conductor abre la ruta; Empresa ve conductor, estado, hora y paradero actual. El POS muestra exactamente cuatro posiciones: paradero anterior, actual (o ubicación entre paraderos) y los dos siguientes; posiciones sin datos se indican explícitamente. Los números de operación y ticket son únicos durante el proceso del servidor y tienen entre 7 y 8 dígitos; Supervisor puede confirmar buscando el número de ticket.
 
 ## Qué se guarda
 
@@ -235,7 +235,9 @@ El `railway.json` de la raíz configura el API y corrige el error de Railpack �
 
 Despliega primero la API y genera su dominio público HTTPS. En el servicio API define `DEMO_PASSWORD` con una contraseña fuerte, `DEMO_EMAIL` si quieres cambiar el usuario pasajero inicial y `CORS_ORIGINS` con los dominios HTTPS del POS y Admin separados por coma. `PORT` lo proporciona Railway. Deja `SERIAL_PORT` vacío; no hay lector USB en Railway.
 
-Para conservar usuarios registrados, conecta un Volume al servicio API con mount path `/data`; la app detecta `RAILWAY_VOLUME_MOUNT_PATH` y guarda ahí `auth.json`. En POS y Admin define `VITE_API_URL` como la URL HTTPS de la API, por ejemplo `https://sire-api.up.railway.app`, y redepliega ambos para que Vite la incorpore al build. En POS define `VITE_DEMO=false` para ocultar el simulador de tarjetas.
+En Variables del servicio API, agrega `DATABASE_URL` como referencia a `Postgres.DATABASE_URL` (`${{Postgres.DATABASE_URL}}`), no como URL copiada a mano. La API ejecuta la migración `sire-server/migrations/001_runtime_state.sql` y guarda su estado en `sire_runtime_state`; `/api/health` debe indicar `storage: "postgres"`. En POS y Admin define `VITE_API_URL` como la URL HTTPS de la API, por ejemplo `https://sire-api.up.railway.app`, y redepliega ambos para que Vite la incorpore al build. En POS define `VITE_DEMO=false` para ocultar el simulador de tarjetas.
+
+El snapshot JSONB conserva cuentas, tarjetas, saldos, tarifas, pagos, liquidaciones, auditoría, incidencias, usuarios y dispositivos/PIN (solo hashes). Las mutaciones del API se serializan y se guardan antes de confirmar la respuesta; las sesiones de acceso se recrean con el PIN al reiniciar. Esta persistencia es para la demo y requiere una sola réplica de API. No es un ledger relacional ni está preparado para escalar varias réplicas o manejar dinero real.
 
 ### Expo Go contra la API Railway
 
@@ -247,7 +249,7 @@ EXPO_PUBLIC_API_URL=https://sire-api.up.railway.app
 
 Luego ejecuta `npx.cmd expo start -c --lan` desde `sire-mobile` y escanea el QR con el teléfono en la misma red WiFi. El teléfono descarga el bundle desde tu computadora, pero las solicitudes de login, saldo y recarga van a Railway. La computadora y Metro deben seguir encendidos. Para abrir la app sin una computadora con Metro, hace falta generar y distribuir un build nativo con EAS; eso ya no es Expo Go.
 
-La recarga añadida es únicamente simulada. Los saldos, cobros, recargas, flota y operaciones siguen en memoria y se restauran al valor demo al reiniciar o redesplegar la API; el Volume conserva cuentas y credenciales, no movimientos. No usar con dinero real hasta añadir almacenamiento transaccional y controles de producción.
+La recarga añadida es únicamente simulada. Con `DATABASE_URL` configurada, saldos, cobros, recargas, flota, operaciones y autenticación persisten entre reinicios en el snapshot PostgreSQL. Sin esa variable, el servidor local vuelve al estado demo en memoria. No usar con dinero real hasta migrar a tablas relacionales, revisar concurrencia y añadir controles de producción.
 
 Los archivos `railway.json` usan la configuración como código actual de Railway. La documentación de Railway indica que este formato legado deja de aplicarse el **1 de diciembre de 2026**; antes de esa fecha habrá que migrar estos valores a la configuración de infraestructura vigente o definirlos en el dashboard.
 

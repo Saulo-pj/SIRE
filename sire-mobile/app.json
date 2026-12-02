@@ -1,19 +1,75 @@
 {
   "expo": {
-    "name": "SIRE",
-    "slug": "sire-mobile",
-    "version": "0.1.0",
+    "name": "SiRE",
+    "slug": "sire-mobile-lan",
+    "version": "2.1.11",
     "orientation": "portrait",
     "extra": {
-      "apiUrl": "http://192.168.18.115:5000"
-    },
-    "ios": {
-      "supportsTablet": false,
-      "bundleIdentifier": "pe.sire.mobile"
+      "posUrl": "http://192.168.18.130:3001"
     },
     "plugins": [
       "expo-status-bar",
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SiRE necesita acceso a tus fotos para adjuntar el carné de transporte.",
+          "cameraPermission": "SiRE necesita acceso a la cámara para tomar una foto del carné."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SiRE usa tu ubicación solo para sugerir el paradero de origen."
+        }
+      ],
+      [
+        "react-native-nfc-manager",
+        {
+          "nfcPermission": "SiRE usa NFC para identificar tu tarjeta de transporte cercana.",
+          "includeNdefEntitlement": false
+        }
+      ],
+      "./withLanAndroid.cjs",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 30,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "useLegacyPackaging": false,
+            "buildArchs": [
+              "arm64-v8a"
+            ]
+          }
+        }
+      ]
+    ],
+    "android": {
+      "package": "pe.sire.mobile.lan",
+      "versionCode": 14,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "pe.sire.mobile.lan",
+      "supportsTablet": false
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "updates": {
+      "enabled": false,
+      "checkAutomatically": "NEVER"
+    }
   }
 }

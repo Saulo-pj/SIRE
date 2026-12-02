@@ -2,11 +2,12 @@ import { createDrawerNavigator, DrawerContentScrollView } from '@react-navigatio
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import DashboardScreen from '../screens/DashboardScreen';
+import DashboardScreen from '../screens/ModernDashboard';
+import TrackingScreen from '../screens/TrackingScreen';
 import RoutePlannerScreen from '../screens/RoutePlannerScreen';
 import TicketScreen from '../screens/TicketScreen';
 import PlaceholderScreen from '../screens/PlaceholderScreen';
-import RechargeScreen from '../screens/RechargeScreen';
+import RechargeScreen from '../components/MockYapeRecharge';
 import { colors } from '../theme/colors';
 import { useAuth } from '../auth/AuthContext';
 
@@ -43,6 +44,7 @@ function Main() {
     <Drawer.Navigator drawerContent={(p) => <DrawerContent {...p} />} screenOptions={{ headerShown: false, drawerStyle: { backgroundColor: colors.menu, width: '82%' } }}>
       <Drawer.Screen name="Inicio" component={DashboardScreen} />
       <Drawer.Screen name="Rutas" component={RoutePlannerScreen} options={{ headerShown: true, title: 'Planificar ruta' }} />
+      <Drawer.Screen name="Flota" component={TrackingScreen} />
       <Drawer.Screen name="Recargar" component={RechargeScreen} />
       {['Perfil', 'Ajustes', 'Notificaciones', 'Configurar', 'Puntos', 'Bus'].map((n) => <Drawer.Screen key={n} name={n} component={PlaceholderScreen} />)}
     </Drawer.Navigator>

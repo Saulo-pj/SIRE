@@ -1,0 +1,20 @@
+SIRE LAN Android
+
+1. Copia Sire-Android-LAN-2.1.2.apk al celular y abre el archivo.
+2. Si Android lo solicita, permite instalar aplicaciones desde la app que abre el APK.
+3. Abre SIRE LAN. Esta app se instala separada de la version anterior de SIRE.
+4. Conecta el celular y la PC del servidor a la misma red Wi-Fi/LAN.
+5. En la app configura http://IP_DEL_SERVIDOR:3001 usando la IP que muestra SIRE Servidor LAN.
+6. Selecciona un pasajero de simulacion. El perfil y saldo se leen del servidor.
+7. En el POS marca una tarifa. Pulsa Pagar en el celular.
+8. El perfil Universitario recibe el 50% sobre la tarifa marcada en el POS.
+
+Las recargas Yape son simuladas y no mueven dinero real.
+El servidor debe estar encendido y permitir el puerto 3001 desde la LAN.
+Prueba de conexion desde el navegador del celular:
+http://IP_DEL_SERVIDOR:3001/api/health
+
+Compilacion local desde el proyecto:
+powershell -ExecutionPolicy Bypass -File packaging/build-android.ps1 -LanIP 192.168.1.20
+
+Este paquete usa firma de pruebas. No es una publicacion en Google Play.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import TigrilloMap from './TigrilloMap.jsx';
 import { COMPANIES, ROLES, getFleet, getSettlement, getValidations } from '../services/api.js';
 
 export default function Company() {
@@ -16,6 +17,7 @@ export default function Company() {
   }, [cid]);
   return (
     <div className="grid gap-4">
+      <TigrilloMap />
       {error && <p role="alert" className="text-red-700">{error}</p>}
       <div className="grid gap-4 sm:grid-cols-3">
         {[['Recaudo liquidable', `S/ ${settle?.total.toFixed(2) ?? '0.00'}`], ['Validaciones aprobadas', settle?.count ?? 0], ['Vehículos', fleet.length]].map(([k, v]) => (

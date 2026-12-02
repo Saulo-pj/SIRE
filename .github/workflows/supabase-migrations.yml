@@ -1,0 +1,38 @@
+name: Migraciones de Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/supabase-migrations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sire-supabase-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: supabase
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - if: env.SUPABASE_DB_URL == ''
+        run: echo "Configura SUPABASE_DB_URL en el entorno supabase para habilitar las migraciones."
+      - uses: actions/checkout@v4
+        if: env.SUPABASE_DB_URL != ''
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_DB_URL != ''
+        with:
+          version: latest
+      - if: env.SUPABASE_DB_URL != ''
+        name: Revisar y aplicar migraciones
+        run: |
+          supabase db push --dry-run --remote="$SUPABASE_DB_URL"
+          supabase db push --remote="$SUPABASE_DB_URL" --yes

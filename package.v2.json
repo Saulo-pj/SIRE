@@ -1,0 +1,13 @@
+{
+  "name": "sire-v2-local",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix sire-server ci && npm --prefix sire-admin ci && npm --prefix sire-pos ci && npm --prefix sire-mobile ci",
+    "start": "npm --prefix sire-server start",
+    "admin": "npm --prefix sire-admin run dev -- --port 5173",
+    "pos": "node --experimental-sqlite sire-pos/run-pos.cjs",
+    "pos:charge": "node --experimental-sqlite sire-pos/run-pos.cjs --charge",
+    "android": "npm --prefix sire-mobile run android",
+    "test:v2": "node --experimental-sqlite --test sire-server/test/v2.test.js sire-pos/queue.test.cjs"
+  }
+}

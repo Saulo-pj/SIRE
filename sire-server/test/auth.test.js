@@ -66,3 +66,23 @@ test('registro de usuarios nuevo y numeración corta de operación/ticket', () =
   assert.equal(String(session.accountId).length, 1);
   assert.equal(session.cardId.length >= 7, true);
 });
+test('cambiar PIN y contraseña requiere las credenciales actuales', () => {
+  const auth = createAuth(), device = enroll(auth);
+  assert.throws(() => auth.changePin({
+    email: 'saulo@sire.pe', deviceToken: device.deviceToken, currentPin: '000000', newPin: '135790',
+  }), /PIN actual/);
+  auth.changePin({ email: 'saulo@sire.pe', deviceToken: device.deviceToken, currentPin: '246810', newPin: '135790' });
+  assert.equal(auth.unlock({ deviceToken: device.deviceToken, pin: '135790', client: 'mobile' }).user.email, 'saulo@sire.pe');
+  assert.throws(() => auth.changePassword({
+    email: 'saulo@sire.pe', currentPassword: 'incorrecta', newPassword: 'OtraClaveSegura2026!',
+  }), /contraseña actual/);
+  auth.changePassword({ email: 'saulo@sire.pe', currentPassword: 'SireDemo2026!', newPassword: 'OtraClaveSegura2026!' });
+  assert.equal(auth.login({ email: 'saulo@sire.pe', password: 'OtraClaveSegura2026!', client: 'mobile' }).user.email, 'saulo@sire.pe');
+});
+test('snapshot de autenticación conserva usuarios y PIN con sus hashes', () => {
+  const original = createAuth(), device = enroll(original);
+  original.register({ name: 'Usuario persistido', email: 'persistido@sire.pe', password: 'clave123', role: 'driver', companyId: 7 });
+  const restored = createAuth(); restored.restore(JSON.parse(JSON.stringify(original.snapshot())));
+  assert.equal(restored.login({ email: 'persistido@sire.pe', password: 'clave123', client: 'pos' }).user.name, 'Usuario persistido');
+  assert.equal(restored.unlock({ deviceToken: device.deviceToken, pin: '246810', client: 'mobile' }).user.email, 'saulo@sire.pe');
+});

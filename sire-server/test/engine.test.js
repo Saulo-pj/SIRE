@@ -91,3 +91,11 @@ test('diagnóstico distingue puerto ocupado, desconectado, UID inválido y no re
   assert.equal(e.diagnostics().hardware.lastUid, 'AABBCCDD'); assert.equal(e.diagnostics().lastUidRegistered, false);
   assert.equal(e.diagnostics().hardware.lastReply, 'ERR,NO_REGISTRADA'); assert.equal(e.diagnostics().hardware.lastError, null);
 });
+test('snapshot del motor conserva saldos, movimientos y claves idempotentes', () => {
+  const original = createEngine(); original.selectFare(1.5);
+  const payment = original.pay({ cardId: CARD_SAULO, source: 'iphone', requestId: 'persisted-payment' });
+  const restored = createEngine(); restored.restore(JSON.parse(JSON.stringify(original.snapshot())));
+  assert.equal(restored.dashboard(CARD_SAULO).balance, payment.balance);
+  assert.deepEqual(restored.pay({ cardId: CARD_SAULO, source: 'iphone', requestId: 'persisted-payment' }), payment);
+  assert.equal(restored.state.validations.length, 1);
+});

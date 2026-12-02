@@ -1,0 +1,9 @@
+android/.gradle/
+android/.kotlin/
+android/**/build/
+android/local.properties
+*.log
+tools/
+build/
+data/
+data/

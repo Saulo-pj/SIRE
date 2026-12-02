@@ -1,0 +1,11 @@
+﻿/node_modules
+/dist-android
+/.expo
+/.git
+/android
+/ios
+*.log
+.env*
+!.env.example
+/dist-android*/
+/dist-ios/

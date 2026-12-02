@@ -3,14 +3,33 @@ import { request, setToken, setExpiredHandler } from './session.js';
 import './auth.css';
 export default function AuthShell({ client, children }) {
   const storageKey = `sire.device.${client}`;
+  const shiftKey = `${storageKey}.shift`;
   const [remembered, setRemembered] = useState(() => { try { const record = JSON.parse(localStorage.getItem(storageKey)); return record?.deviceToken && record?.user?.name ? record : null; } catch { return null; } });
   const [unlocked, setUnlocked] = useState(false), [enrollment, setEnrollment] = useState(null);
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [pin, setPin] = useState(''), [firstPin, setFirstPin] = useState('');
   const [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const expiry = useRef(null), hiddenAt = useRef(0);
-  function lock() { request('/auth/lock', {}).catch(() => {}); setToken(null); setUnlocked(false); setPin(''); clearTimeout(expiry.current); }
+  function clearSession() {
+    if (client === 'pos') localStorage.removeItem(shiftKey);
+    setToken(null); setUnlocked(false); setPin(''); clearTimeout(expiry.current);
+  }
+  function lock() { request('/auth/lock', {}).catch(() => {}); clearSession(); }
+  async function closeRoute(currentPin) {
+    await request('/auth/close-route', {deviceToken: remembered.deviceToken, pin: currentPin});
+    clearSession();
+  }
   useEffect(() => {
     setExpiredHandler(lock);
+    if (client === 'pos' && remembered?.user.role === 'driver') {
+      try {
+        const shift = JSON.parse(localStorage.getItem(shiftKey));
+        if (shift?.email === remembered.user.email && shift.until > Date.now()) {
+          setToken(shift.token);
+          setUnlocked(true);
+          expiry.current = setTimeout(lock, shift.until - Date.now());
+        } else localStorage.removeItem(shiftKey);
+      } catch { localStorage.removeItem(shiftKey); }
+    }
     const visibility = () => {
       if (document.hidden) hiddenAt.current = Date.now();
       else {
@@ -29,7 +48,9 @@ export default function AuthShell({ client, children }) {
   async function accept(result, deviceToken = remembered?.deviceToken) {
     const record = { deviceToken, user: result.user };
     localStorage.setItem(storageKey, JSON.stringify(record)); setRemembered(record); setEnrollment(null); setFirstPin(''); setPin(''); setPassword('');
-    if (document.hidden) return;
+    if (client === 'pos' && result.user.role === 'driver') {
+      localStorage.setItem(shiftKey, JSON.stringify({token:result.accessToken, email:result.user.email, until:Date.now() + result.expiresIn * 1000}));
+    } else if (document.hidden) return;
     setToken(result.accessToken); setUnlocked(true); expiry.current = setTimeout(lock, result.expiresIn * 1000);
   }
   async function submit(event) {
@@ -44,7 +65,7 @@ export default function AuthShell({ client, children }) {
       }
     } catch (e) { setError(e.message); setPin(''); } finally { setBusy(false); }
   }
-  if (unlocked) return children({ user: remembered.user, lock, logout });
+  if (unlocked) return children({ user: remembered.user, lock, logout, closeRoute });
   const pinMode = Boolean(remembered || enrollment);
   const title = remembered ? `Hola, ${remembered.user.name.split(' ')[0]}` : enrollment ? firstPin ? 'Confirma tu clave' : 'Crea tu clave de acceso' : 'Bienvenido a SIRE';
   return <main className="auth-page">

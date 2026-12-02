@@ -155,5 +155,19 @@ export function createEngine(env = {}, clock = () => Date.now()) {
     events.emit('tariffs', after); events.emit('fare', posState());
     return after;
   }
-  return { state, events, pay, recharge, selectFare, posState, dashboard, lastTicket, ticket, updateTariffs, getCard, diagnostics, getTrip, assignDriver, getFleet, registerUser };
+  function snapshot() {
+    return { state: structuredClone(state), nextShortId, nextAccountId, recentReads: [...recentReads], requests: [...requests], rechargeRequests: [...rechargeRequests] };
+  }
+  function restore(saved) {
+    if (!saved?.state?.accounts || !saved.state.cards) throw new Error('Estado persistido del motor inválido');
+    for (const key of Object.keys(state)) delete state[key];
+    Object.assign(state, structuredClone(saved.state));
+    nextShortId = saved.nextShortId;
+    nextAccountId = saved.nextAccountId ?? Object.keys(state.accounts).length + 1;
+    for (const [target, entries] of [[recentReads, saved.recentReads], [requests, saved.requests], [rechargeRequests, saved.rechargeRequests]]) {
+      target.clear();
+      for (const [key, value] of entries || []) target.set(key, value);
+    }
+  }
+  return { state, events, pay, recharge, selectFare, posState, dashboard, lastTicket, ticket, updateTariffs, getCard, diagnostics, getTrip, assignDriver, getFleet, registerUser, snapshot, restore };
 }

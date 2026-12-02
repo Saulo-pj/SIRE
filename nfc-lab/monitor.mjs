@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import {SerialPort} from '../sire-server/node_modules/serialport/dist/index.js';
+const portName=process.argv[2];
+if(!portName)throw new Error('Uso: node nfc-lab/monitor.mjs COM6 [segundos]');
+const seconds=Number(process.argv[3]||600);
+if(!Number.isFinite(seconds)||seconds<1||seconds>3600)throw new Error('Duración inválida');
+fs.mkdirSync(new URL('./logs/',import.meta.url),{recursive:true});
+const log=new URL(`./logs/capture-${Date.now()}.log`,import.meta.url);
+const port=new SerialPort({path:portName,baudRate:115200});
+let buffer='';
+port.on('data',chunk=>{buffer+=chunk.toString();let i;while((i=buffer.indexOf('\n'))>=0){const line=`${new Date().toISOString()} ${buffer.slice(0,i).trim()}`;buffer=buffer.slice(i+1);fs.appendFileSync(log,line+'\n');console.log(line);}});
+port.on('error',error=>{console.error('SERIAL:',error.message);process.exitCode=1;stop();});
+if(process.stdin.isTTY)process.stdin.setRawMode(true);
+process.stdin.resume();
+process.stdin.on('data',chunk=>{if(chunk.includes(3)||chunk.toString().trim()==='q'){stop();return;}if(port.isOpen)port.write(chunk);});
+const timer=setTimeout(stop,seconds*1000);
+let stopping=false;
+function stop(){if(stopping)return;stopping=true;clearTimeout(timer);process.stdin.pause();if(port.isOpen)port.close(()=>process.exit(process.exitCode||0));else process.exit(process.exitCode||0);}
+process.once('SIGINT',stop);process.once('SIGTERM',stop);
+console.log(`Captura PID=${process.pid} ${portName}, 115200. q para cerrar. Log: ${log.pathname}`);

@@ -1,0 +1,26 @@
+﻿[
+    {
+        "Path":  "D:\\SAULO SOTO SILVESTRE\\SIRE\\sire\\nfc-lab\\verified\\apdu-0x82\\capture-1794022310649.log",
+        "Hash":  "B2FA92DD430874442A695E2BA356C8A150AED241F4935DEACE4F38936E4D23B9"
+    },
+    {
+        "Path":  "D:\\SAULO SOTO SILVESTRE\\SIRE\\sire\\nfc-lab\\verified\\apdu-0x82\\IsoDepLab.h",
+        "Hash":  "DBE95BB5232BEF85D064E1ABF905EAA5A30A8A9041C7C3EF476A020EC0D58459"
+    },
+    {
+        "Path":  "D:\\SAULO SOTO SILVESTRE\\SIRE\\sire\\nfc-lab\\verified\\apdu-0x82\\SireRfProbe.ino",
+        "Hash":  "1CFA97AD541A757005A0B45979B27A79486478B89C93714E6CC0BAC5A3B0135A"
+    },
+    {
+        "Path":  "D:\\SAULO SOTO SILVESTRE\\SIRE\\sire\\nfc-lab\\verified\\apdu-0x82\\SireRfProbe.ino.elf",
+        "Hash":  "F3712A4EBD3FB6CEB0638BD05E417C10CF4B2284D90CBFCC1508D17AF2747C92"
+    },
+    {
+        "Path":  "D:\\SAULO SOTO SILVESTRE\\SIRE\\sire\\nfc-lab\\verified\\apdu-0x82\\SireRfProbe.ino.hex",
+        "Hash":  "9CFD524CCA7A65C7E9E6BCD8C23EE671B072094EF0E0D1D0108C64250EF03DF4"
+    },
+    {
+        "Path":  "D:\\SAULO SOTO SILVESTRE\\SIRE\\sire\\nfc-lab\\verified\\apdu-0x82\\SireRfProbe.ino.with_bootloader.hex",
+        "Hash":  "795F3AFEAC4288FE0F61E70A00F7B358A1D5ED69B7A181D6265354333DE6D4B6"
+    }
+]

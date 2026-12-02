@@ -4,9 +4,20 @@
   "packageManager": "npm@10.9.0",
   "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "start": "npm --prefix sire-server start",
+    "demo": "node --experimental-sqlite sire-server/demo.mjs",
+    "nfc:pos": "node --experimental-sqlite nfc-lab/start-pos.mjs",
+    "test:nfc": "node --experimental-sqlite --test sire-server/test/nfc-reader.test.js sire-server/test/hce-security.test.js",
+    "test:demo": "node --experimental-sqlite --test sire-pos/desktop/demo.test.cjs sire-pos/desktop/local-server.test.cjs sire-server/test/lan.test.js",
+    "test:integration": "node --experimental-sqlite --test sire-pos/desktop/demo.test.cjs sire-pos/desktop/local-server.test.cjs sire-pos/desktop/telemetry.test.cjs sire-server/test/accounts.test.js sire-server/test/lan.test.js",
+    "start": "node --experimental-sqlite sire-server/server.js",
     "test:server": "npm --prefix sire-server test -- --test-concurrency=1",
     "build:pos": "npm --prefix sire-pos run build",
-    "build:admin": "npm --prefix sire-admin run build"
+    "build:admin": "npm --prefix sire-admin run build",
+    "start:v2": "node sire-server/server.js",
+    "pos:local": "node --experimental-sqlite sire-pos/run-pos.cjs",
+    "pos:charge": "node --experimental-sqlite sire-pos/run-pos.cjs --charge",
+    "test:v2": "node --experimental-sqlite --test sire-server/test/v2.test.js sire-pos/queue.test.cjs",
+    "start:local": "node --experimental-sqlite sire-server/server.js",
+    "test:lan": "node --experimental-sqlite --test sire-server/test/lan.test.js sire-pos/desktop/local-server.test.cjs"
   }
 }

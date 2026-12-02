@@ -2,7 +2,7 @@ import { sessionRequest as request } from './session';
 export const getDashboard = () => request('/me/dashboard');
 export const getLastTicket = () => request('/tickets/last');
 export const payWithIphone = requestId => request('/pay', { source: 'iphone', requestId });
-export const rechargeBalance = (amount, requestId) => request('/wallet/recharge', { amount, requestId });
+export const rechargeBalance = (amount, requestId) => request('/mock/yape/recharges', { amountCents: Math.round(amount * 100), requestId });
 export function ticketFromValidation(v) {
   const date = new Date(v.timestamp);
   return { ...v, baseFare: v.fare.baseFare, amount: v.fare.final, securityCode: [...v.securityCode], date: date.toLocaleDateString('es-PE', { timeZone: 'America/Lima' }), time: date.toLocaleTimeString('es-PE', { timeZone: 'America/Lima' }) };

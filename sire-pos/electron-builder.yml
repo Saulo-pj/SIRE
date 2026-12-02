@@ -1,0 +1,27 @@
+﻿appId: pe.sire.pos
+productName: SIRE POS
+asar: true
+compression: store
+npmRebuild: false
+directories:
+  output: release-v21
+files:
+  - dist/**/*
+  - desktop/**/*
+  - payment-queue.cjs
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  signAndEditExecutable: false
+artifactName: Sire-POS-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false
+

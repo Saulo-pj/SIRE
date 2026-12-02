@@ -1,15 +1,30 @@
 {
   "name": "sire-pos",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.1.9",
   "type": "module",
-  "scripts": { "dev": "vite --host", "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "desktop": "npm run build && electron .",
+    "build:win": "npm run build && electron-builder --win nsis --x64",
+    "start:lan": "node --experimental-sqlite desktop/local-server.cjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.0.12",
     "postcss": "^8.4.39",
     "tailwindcss": "^3.4.6",
     "vite": "^5.3.4"
-  }
+  },
+  "main": "desktop/main.cjs",
+  "description": "SIRE POS Windows offline-first",
+  "author": "SIRE"
 }

@@ -1,49 +1,26 @@
-import { useState } from 'react';
-import Atu from './pages/Atu.jsx';
-import Company from './pages/Company.jsx';
-import Inspector from './pages/Inspector.jsx';
+﻿import {useEffect,useState} from 'react';
+import {MapContainer,GeoJSON,CircleMarker,Popup,useMap} from 'react-leaflet';
 import AuthShell from '../../shared/web/AuthShell.jsx';
-import Icon from '../../shared/web/Icon.jsx';
-import { API_URL } from '../../shared/web/session.js';
-import { createUser } from './services/api.js';
-const VIEWS = { atu: Atu, empresa: Company, inspector: Inspector };
-const TITLES = { atu: ['Control tarifario', 'Una visión clara de las reglas y el recaudo del sistema.'], empresa: ['Tu operación, en tiempo real', 'Cada validación conecta un viaje con tu empresa.'], inspector: ['Supervisión de viajes', 'Consulta una operación y registra lo que sucede en ruta.'] };
-function StaffRegistration({ user }) {
-  const [name, setName] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState(''), [role, setRole] = useState('driver'), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
-  if (!['atu', 'empresa'].includes(user.role)) return null;
-  async function submit(event) {
-    event.preventDefault(); setBusy(true); setMessage('');
-    try { await createUser({ name, email, password, role }); setMessage('Cuenta creada. Comparte sus credenciales de forma segura.'); setName(''); setEmail(''); setPassword(''); }
-    catch (error) { setMessage(error.message); }
-    finally { setBusy(false); }
-  }
-  return <details className="mb-4 rounded-xl bg-white p-4 shadow"><summary className="cursor-pointer font-bold">Registrar personal</summary>
-    <form onSubmit={submit} className="mt-4 grid gap-3 md:grid-cols-2">
-      <input required value={name} onChange={event => setName(event.target.value)} placeholder="Nombre completo" className="rounded-lg border p-3" />
-      <input required type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Correo de acceso" className="rounded-lg border p-3" />
-      <input required minLength={6} type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Contraseña temporal (mín. 6)" className="rounded-lg border p-3" />
-      <select value={role} onChange={event => setRole(event.target.value)} className="rounded-lg border p-3">
-        <option value="driver">Conductor</option>
-        {user.role === 'atu' && <><option value="inspector">Supervisor</option><option value="empresa">Empresa operadora</option></>}
-      </select>
-      <button disabled={busy} className="rounded-lg bg-sire px-4 py-3 font-bold text-white disabled:opacity-60">{busy ? 'Creando…' : 'Crear cuenta'}</button>
-      {message && <p role="status" className="self-center text-sm text-slate-600">{message}</p>}
-    </form>
-  </details>;
+import {request} from '../../shared/web/session.js';
+import 'leaflet/dist/leaflet.css';
+import './lan-admin.css';
+const money=c=>`S/ ${(c/100).toFixed(2)}`;
+function Fit({vehicles,route}){const map=useMap();useEffect(()=>{const points=vehicles.map(v=>[v.latitude,v.longitude]);if(points.length)map.fitBounds(points,{padding:[35,35],maxZoom:14});},[map,route,vehicles.length]);return null;}
+function Workspace({user,logout,lock}){
+ const [data,setData]=useState(null),[fleet,setFleet]=useState([]),[route,setRoute]=useState(null),[error,setError]=useState(''),[direction,setDirection]=useState('A'),[query,setQuery]=useState(''),[name,setName]=useState('');
+ useEffect(()=>{let stopped=false,timer;async function load(){try{const result=await request('/admin/dashboard');if(!stopped){setData(result);setError('');}}catch(e){if(!stopped)setError(e.message);}finally{if(!stopped)timer=setTimeout(load,1500);}}void load();return()=>{stopped=true;clearTimeout(timer);};},[]);
+ useEffect(()=>{let stopped=false,timer;setRoute(null);setFleet([]);async function load(){try{const result=await request(`/fleet/tigrillo?direction=${direction}`);if(!stopped)setFleet(result.vehicles);}catch(e){if(!stopped)setError(e.message);}finally{if(!stopped)timer=setTimeout(load,3000);}}request(`/route/tigrillo?direction=${direction}`).then(value=>{if(!stopped)setRoute(value);}).catch(()=>{});void load();return()=>{stopped=true;clearTimeout(timer);};},[direction]);
+ async function changeProfile(id,profile){try{await request(`/profiles/${encodeURIComponent(id)}`,{profile},'PATCH');setData(await request('/admin/dashboard'));}catch(e){setError(e.message);}}
+ async function createProfile(event){event.preventDefault();try{await request('/profiles',{name,profile:'regular'});setName('');setData(await request('/admin/dashboard'));}catch(e){setError(e.message);}}
+ const role={atu:'ATU / Administracion',empresa:'Empresa / El Tigrillo',inspector:'Supervisor / Fiscalizacion'}[user.role];
+ const rows=(data?.payments||[]).filter(p=>`${p.id} ${p.name} ${p.profile}`.toLowerCase().includes(query.toLowerCase()));
+ return <div className="lan-admin"><aside><h1>sire<span>.</span></h1><p>ADMIN LOCAL</p><strong>{role}</strong><p>{user.name}</p><a href="/api/health" target="_blank" rel="noreferrer">Estado del servidor</a><button onClick={lock}>Bloquear</button><button onClick={logout}>Cambiar cuenta</button></aside><main><header><div><small>SERVIDOR COMPARTIDO / SOLO LAN</small><h2>{role}</h2><p>Pagos, perfiles y flota desde esta PC.</p></div><b>Ruta 1287</b></header>
+  {error&&<p role="alert" className="admin-error">{error}</p>}
+  <section className="admin-stats">{[['Recaudo local',money(data?.totalCents||0)],['Pagos registrados',data?.count||0],['Buses en el simulador',fleet.length]].map(([label,value])=><article key={label}><small>{label}</small><strong>{value}</strong></article>)}</section>
+  {user.role==='atu'&&<section className="admin-panel"><h3>Perfiles de pasajeros</h3><form onSubmit={createProfile} className="profile-form"><input required placeholder="Nombre del nuevo pasajero" value={name} onChange={e=>setName(e.target.value)} /><button>Crear perfil</button></form><div className="admin-scroll"><table><thead><tr><th>Pasajero</th><th>Perfil</th><th>Saldo local</th><th>Beneficio</th></tr></thead><tbody>{data?.profiles.map(p=><tr key={p.id}><td>{p.name}</td><td><select value={p.profile} onChange={e=>changeProfile(p.id,e.target.value)}><option value="regular">Regular</option><option value="universitario">Universitario</option></select></td><td>{money(p.balanceCents)}</td><td>{p.profile==='universitario'?'50%':'0%'}</td></tr>)}</tbody></table></div></section>}
+  <section className="admin-panel"><div className="admin-row"><div><h3>Flota El Tigrillo</h3><p>Recorrido local, sin mapas ni teselas de Internet.</p></div><select value={direction} onChange={e=>setDirection(e.target.value)}><option>A</option><option>B</option></select></div><MapContainer attributionControl={false} center={[-12.0464,-77.0428]} zoom={11} style={{height:360,background:'#E7EEE9',zIndex:0}}>{route&&<GeoJSON key={direction+JSON.stringify(route).length} data={route} style={{color:'#176547',weight:4}} filter={feature=>feature.geometry?.type!=='Point'} />}{fleet.map(v=><CircleMarker key={v.id} center={[v.latitude,v.longitude]} radius={7}><Popup>{v.id}<br />{v.status} / {v.speedKmh} km/h<br />{v.nextStop?.name}<br />ETA {v.etaSeconds??'--'} s</Popup></CircleMarker>)}<Fit vehicles={fleet} route={route} /></MapContainer><p>{fleet.length?'Selecciona un bus en el recorrido para ver sus datos.':'Sin buses activos o simulador aun no iniciado.'}</p></section>
+  <section className="admin-panel"><div className="admin-row"><h3>{user.role==='inspector'?'Supervision de pagos':'Pagos recibidos por el POS'}</h3><input placeholder="Buscar operacion o pasajero" value={query} onChange={e=>setQuery(e.target.value)} /></div><div className="admin-scroll"><table><thead><tr><th>Hora</th><th>Pasajero</th><th>Perfil</th><th>Base</th><th>Descuento</th><th>Cobrado</th><th>Operacion</th></tr></thead><tbody>{rows.map(p=><tr key={p.id}><td>{new Date(p.occurredAt).toLocaleTimeString()}</td><td>{p.name}</td><td>{p.profile}</td><td>{money(p.baseFareCents)}</td><td>{p.discountPercent}%</td><td><b>{money(p.amountCents)}</b></td><td>{p.id}</td></tr>)}</tbody></table></div></section>
+ </main></div>;
 }
-export default function App() {
-  return <AuthShell client="admin">{({ user, lock, logout }) => {
-    const Page = VIEWS[user.role], [title, subtitle] = TITLES[user.role];
-    return <div className="admin-shell">
-      <aside className="admin-sidebar"><div className="sire-wordmark"><span className="brand-symbol">S</span>sire<span className="brand-dot">.</span></div><span className="sidebar-label">WORKSPACE / {user.role.toUpperCase()}</span>
-        <nav><a className="sidebar-active" href="#main"><Icon name={user.role === 'atu' ? 'grid' : user.role === 'empresa' ? 'bus' : 'shield'} /><span>{user.role === 'atu' ? 'Control del sistema' : user.role === 'empresa' ? 'Mi empresa' : 'Inspección'}</span><span className="nav-arrow">↗</span></a><a href={`${API_URL}/api/health`} target="_blank" rel="noreferrer"><Icon name="signal" /><span>Estado del servicio</span></a></nav>
-        <div className="sidebar-note"><Icon name="route" size={28} /><h3>La ciudad no se detiene.</h3><p>Información conectada para decisiones más claras.</p><span>SIRE · LIMA</span></div>
-        <div className="sidebar-bottom"><button onClick={lock}><Icon name="lock" />Bloquear sesión</button><button onClick={logout}><Icon name="logout" />Cambiar cuenta</button></div>
-      </aside>
-      <div className="admin-workspace"><header className="admin-topbar"><div><span className="breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span><b>{user.role === 'atu' ? 'Autoridad de Transporte' : user.role === 'empresa' ? 'Empresa operadora' : 'Fiscalización'}</b></div><div className="admin-account"><span className="session-badge"><i />Sesión activa</span><span className="admin-avatar">{user.name[0]}</span><span>{user.name}</span></div></header>
-        <main id="main"><div className="admin-page-heading"><div><span className="admin-eyebrow">PANEL DE ADMINISTRACIÓN</span><h1>{title}</h1><p>{subtitle}</p></div><div className="admin-date"><Icon name="clock" size={17} />{new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })}</div></div><StaffRegistration user={user} /><div className="admin-page-content"><Page /></div></main>
-        <footer className="admin-footer"><span>SIRE · Sistema integrado de recaudo</span><span><Icon name="shield" size={13} />Acceso según tu rol</span></footer>
-      </div>
-    </div>;
-  }}</AuthShell>;
-}
+export default function App(){return <AuthShell client="admin">{auth=><Workspace {...auth} />}</AuthShell>;}
+
