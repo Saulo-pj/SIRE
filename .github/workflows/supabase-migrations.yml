@@ -34,5 +34,5 @@ jobs:
       - if: env.SUPABASE_DB_URL != ''
         name: Revisar y aplicar migraciones
         run: |
-          supabase db push --dry-run --remote="$SUPABASE_DB_URL"
-          supabase db push --remote="$SUPABASE_DB_URL" --yes
+          supabase db push --dry-run --db-url "$SUPABASE_DB_URL"
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
